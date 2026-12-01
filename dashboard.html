@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none';">
 <meta name="theme-color" content="#f5f2e8" id="themeColorMeta">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -832,6 +833,22 @@
   #toast.ok{border-color:var(--ok);box-shadow:0 12px 30px rgba(22,163,74,.20)}
   #toast.err{border-color:var(--danger);box-shadow:0 12px 30px rgba(220,38,38,.20)}
   #toast.warn{border-color:var(--warn);box-shadow:0 12px 30px rgba(217,119,6,.20)}
+
+  #loginOverlay{position:fixed;inset:0;z-index:700;background:linear-gradient(160deg,var(--bg),var(--bg-2));display:none;align-items:center;justify-content:center;padding:24px}
+  #loginOverlay.show{display:flex}
+  .login-card{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:30px 24px;box-shadow:var(--shadow-lg);animation:popIn .45s var(--m3-spring)}
+  .login-logo{width:92px;height:92px;margin:0 auto 16px;border-radius:22px;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(30,90,46,.14)}
+  .login-logo img{width:100%;height:100%;object-fit:contain;display:block}
+  .login-card h1{font-size:21px;font-weight:900;text-align:center;color:var(--ecolan-verde);margin-bottom:4px}
+  body[data-theme="dark"] .login-card h1{color:var(--ecolan-verde-chiaro)}
+  .login-card .sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:20px}
+  .login-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .login-field label{font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .login-field input{width:100%;background:var(--panel-2);color:var(--text);border:2px solid var(--border);border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;outline:none;font-family:inherit}
+  .login-field input:focus{border-color:var(--accent)}
+  .btn-login{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--ecolan-verde),var(--ecolan-verde-brillante));color:#fff;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 20px rgba(30,90,46,.28)}
+  .btn-login:disabled{opacity:.6;cursor:not-allowed}
+  .login-error{color:var(--danger);font-size:13px;font-weight:600;text-align:center;min-height:20px;margin-top:10px}
 </style>
 </head>
 <body data-theme="light">
@@ -844,6 +861,24 @@
     <circle cx="100" cy="66" r="21" fill="#f5f2e8"/>
   </symbol>
 </svg>
+
+<div id="loginOverlay">
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="./icon.png" alt="CDR Admin" onerror="this.style.display='none';this.parentNode.innerHTML='<svg viewBox=\'0 0 200 200\' style=\'width:100%;height:100%\'><use href=\'#cdr-symbol\'/></svg>'">
+    </div>
+    <h1>Dashboard CDR</h1>
+    <div class="sub">Accesso riservato a <strong>ANGELUCCI Davide</strong></div>
+    <div class="login-field">
+      <label>Password admin</label>
+      <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Inserisci la password">
+    </div>
+    <button class="btn-login" id="btnLogin">
+      <span class="material-symbols-rounded">lock_open</span> Accedi
+    </button>
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
 
 <div id="mobileBlock">
   <div class="mb-card">
@@ -900,6 +935,10 @@
       <button class="nav-item" id="navTheme">
         <span class="material-symbols-rounded" id="navThemeIcon">dark_mode</span>
         <span class="nav-label">Tema</span>
+      </button>
+      <button class="nav-item" id="navLogout">
+        <span class="material-symbols-rounded">logout</span>
+        <span class="nav-label">Esci</span>
       </button>
     </div>
   </aside>
@@ -1091,19 +1130,14 @@
 
 /* ==================== CONFIG ==================== */
 const CONFIG = {
-  operatori: [
-    "AMOROSO Massimo","ANGELUCCI Davide","BUCCO Domenico","D'ANGELO Giulia",
-    "D'ORSOGNA Giandomenico","D'ULISSE Dimitri","DI CAMPLI Antonio","DI LORETO Giuseppe",
-    "DI VIRGILIO Gianluca","DRAGANI Angelo","FERRANTE Fabrizio","MONTEBRUNO Daniel",
-    "NOCERINO Edoardo","NOCERINO Paolo","PIZZI Domenico"
-  ],
+  admin: "ANGELUCCI Davide",
+  operatori: [],
   tipi: {
     carta:      { label:"Carta",            icon:"📄" },
     imballaggi: { label:"Imballaggi misti", icon:"📦" },
     vetro:      { label:"Vetro",            icon:"🍾" }
   },
   appsScriptUrl: "https://script.google.com/macros/s/AKfycbyZnE4n_jFr-whx6Jy9-Uz3dJOWHxvTJUSL0vr_aoKc1iNGGZAK7jOwDISLL1Vic_gg/exec",
-  appsScriptSecret: "cdrsanvito-2025-segreto-segreto",
   monthShort: ["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"],
   dayShort: ["Dom","Lun","Mar","Mer","Gio","Ven","Sab"],
   monthNames: ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"],
@@ -1116,6 +1150,7 @@ const THEME_KEY              = "cdr_sanvito_v13_theme";
 const DASH_VIEW_KEY          = "cdr_sanvito_dash_view_v2";
 const DASH_LASTSYNC_KEY      = "cdr_sanvito_dash_lastsync_v2";
 const DASH_DELETEDIDS_KEY    = "cdr_sanvito_dash_deleted_v2";
+const ADMIN_SESSION_KEY      = "cdr_sanvito_admin_session_v2";
 const MIN_WIDTH              = 768;
 
 /* ==================== STATO ==================== */
@@ -1130,6 +1165,9 @@ let customPeriod = null;
 let totaliView = "giornaliero";
 let selectedTotaliPeriod = null;
 let expandedKey = null;
+let adminLogged = false;
+let authToken = null;
+let sessionExp = 0;
 let syncInProgress = false;
 let currentTheme = "light";
 let filterOperatore = "";
@@ -1137,6 +1175,14 @@ let filterOperatore = "";
 const $ = (id) => document.getElementById(id);
 
 /* ==================== UTILITY ==================== */
+function escapeHtml(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 function todayKey(d) {
   d = d || new Date();
   return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
@@ -1205,15 +1251,43 @@ function loadTheme() {
 }
 
 /* ==================== PROXY ==================== */
-function proxyGet(params) {
-  const withSecret = Object.assign({ secret: CONFIG.appsScriptSecret }, params);
-  const qs = Object.keys(withSecret).map(function(k){ return encodeURIComponent(k)+"="+encodeURIComponent(withSecret[k]); }).join("&");
-  return fetch(CONFIG.appsScriptUrl + "?" + qs, { method: "GET" })
-    .then(function(res){ if (!res.ok) throw new Error("Proxy GET " + res.status); return res.json(); })
-    .then(function(data){ if (data.error) throw new Error(data.error); return data; });
+function showLoginError(msg) { const el = $("loginError"); if (el) el.textContent = msg || ""; }
+function handleAuthExpired() {
+  adminLogged = false;
+  authToken = null;
+  sessionExp = 0;
+  localStorage.removeItem(ADMIN_SESSION_KEY);
+  $("loginOverlay").classList.add("show");
+  showLoginError("Sessione scaduta. Accedi nuovamente.");
 }
-function apiGetEntries(y, m) { return proxyGet({ action: "getEntries", year: y, month: m }).then(function(r){ return r.entries || []; }); }
-function apiGetDeletedIds() { return proxyGet({ action: "getDeletedIds" }).then(function(r){ return r.ids || []; }); }
+function proxyPost(payload, requireAuth) {
+  if (requireAuth !== false && !authToken) {
+    return Promise.reject(new Error("Sessione non valida"));
+  }
+  const body = requireAuth !== false ? Object.assign({ token: authToken }, payload) : payload;
+  return fetch(CONFIG.appsScriptUrl, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(body)
+  })
+    .then(function(res){ if (!res.ok) throw new Error("Proxy POST " + res.status); return res.json(); })
+    .then(function(data){
+      if (data.code === "AUTH_REQUIRED" || data.error === "Unauthorized") {
+        handleAuthExpired();
+        throw new Error("Sessione scaduta");
+      }
+      if (data.error) throw new Error(data.error);
+      return data;
+    });
+}
+function apiLogin(password) {
+  return proxyPost({ action: "login", username: CONFIG.admin, password: password, adminOnly: true }, false);
+}
+function apiVerifySession() {
+  return proxyPost({ action: "verifySession" }, true);
+}
+function apiGetEntries(y, m) { return proxyPost({ action: "getEntries", year: y, month: m }).then(function(r){ return r.entries || []; }); }
+function apiGetDeletedIds() { return proxyPost({ action: "getDeletedIds" }).then(function(r){ return r.ids || []; }); }
 
 /* ==================== PERSISTENZA ==================== */
 function loadCache() {
@@ -1279,7 +1353,7 @@ function monthsForTotali() {
 
 /* ==================== FETCH ==================== */
 function fetchMonth(monthKey, force) {
-  if (!isOnline()) return Promise.resolve(null);
+  if (!adminLogged || !authToken || !isOnline()) return Promise.resolve(null);
   if (monthsInFlight[monthKey]) return monthsInFlight[monthKey];
 
   const fresh = lastSyncPerMonth[monthKey] && (Date.now() - lastSyncPerMonth[monthKey] < CONFIG.cacheFreshMs);
@@ -1344,6 +1418,7 @@ function updateCloudUI() {
 }
 
 function refreshData(fromUI) {
+  if (!adminLogged || !authToken) return Promise.resolve(false);
   if (!isOnline()) { updateCloudUI(); if (fromUI) toast("Nessuna connessione","err"); return Promise.resolve(false); }
   if (syncInProgress) return Promise.resolve(false);
   syncInProgress = true; updateCloudUI();
@@ -1791,7 +1866,7 @@ function renderList(targetId, periodEntries, key) {
     return '<div class="list-item" style="animation:fadeIn .4s ease backwards;animation-delay:' + (i * 0.05) + 's">' +
       '<span class="list-rank r' + (i + 1) + '">' + (i + 1) + '</span>' +
       '<div class="list-body">' +
-        '<div class="list-name">' + o.name + '</div>' +
+        '<div class="list-name">' + escapeHtml(o.name) + '</div>' +
         '<div class="list-sub">' + o.count + ' ' + (o.count === 1 ? 'entrata' : 'entrate') + '</div>' +
       '</div>' +
       '<span class="list-val">' + o.peso.toFixed(1).replace(".",",") + ' kg</span>' +
@@ -1814,20 +1889,20 @@ function renderRecent(all) {
   }
   el.innerHTML = recent.map(function(e, i){
     const tipo = CONFIG.tipi[e.tipo] || { label: e.tipo, icon: "♻️" };
-    return '<div class="mini-entry" data-tipo="' + e.tipo + '" style="animation-delay:' + (i * 0.04) + 's">' +
-      '<div class="mini-icon">' + tipo.icon + '</div>' +
+    return '<div class="mini-entry" data-tipo="' + escapeHtml(e.tipo) + '" style="animation-delay:' + (i * 0.04) + 's">' +
+      '<div class="mini-icon">' + escapeHtml(tipo.icon) + '</div>' +
       '<div class="mini-body">' +
         '<div class="mini-line1">' +
-          '<span class="mini-tipo">' + tipo.label + '</span>' +
-          '<span class="mini-peso">' + e.peso.toFixed(1) + ' kg</span>' +
+          '<span class="mini-tipo">' + escapeHtml(tipo.label) + '</span>' +
+          '<span class="mini-peso">' + Number(e.peso || 0).toFixed(1) + ' kg</span>' +
         '</div>' +
         '<div class="mini-line2">' +
-          '<span>' + e.operatore + '</span>' +
-          '<span>· ' + e.targa + '</span>' +
-          '<span>· ' + fmtDataIt(e.data) + '</span>' +
+          '<span>' + escapeHtml(e.operatore) + '</span>' +
+          '<span>· ' + escapeHtml(e.targa) + '</span>' +
+          '<span>· ' + escapeHtml(fmtDataIt(e.data)) + '</span>' +
         '</div>' +
       '</div>' +
-      '<div class="mini-ora">' + e.ora + '</div>' +
+      '<div class="mini-ora">' + escapeHtml(e.ora) + '</div>' +
     '</div>';
   }).join("");
 }
@@ -1889,7 +1964,7 @@ function getTotaliScopeLabel() {
 function renderTotaliSummary() {
   const el = $("totaliSummaryGrid"); if (!el) return;
   const scopeEntries = getTotaliScopeEntries();
-  const scopeLabel = getTotaliScopeLabel();
+  const scopeLabel = escapeHtml(getTotaliScopeLabel());
   const totalPeso = scopeEntries.reduce(function(s,e){ return s + e.peso; }, 0);
   const totalCount = scopeEntries.length;
   const byTipo = {};
@@ -1929,7 +2004,7 @@ function renderTotaliSummary() {
 
 function celleTotali(tipo, peso, count) {
   const kgCls = peso > 0 ? "kg" : "kg zero";
-  return '<span class="totali-cell ' + tipo + '">' +
+  return '<span class="totali-cell ' + escapeHtml(tipo) + '">' +
     '<span class="' + kgCls + '">' + peso.toFixed(1).replace(".",",") + ' kg</span>' +
     '<span class="cnt">' + count + ' ' + (count === 1 ? 'entrata' : 'entrate') + '</span>' +
   '</span>';
@@ -1941,7 +2016,7 @@ function buildExpandPanel(entries, label) {
     return '<div class="totali-expand">' +
       '<div class="totali-expand-head">' +
         '<span class="material-symbols-rounded">receipt_long</span>' +
-        'Registrazioni · ' + label +
+        'Registrazioni · ' + escapeHtml(label) +
       '</div>' +
       '<div class="totali-expand-empty">Nessuna registrazione in questo periodo</div>' +
     '</div>';
@@ -1949,23 +2024,23 @@ function buildExpandPanel(entries, label) {
   const sorted = entries.slice().sort(function(a,b){ return entryTimestamp(b) - entryTimestamp(a); });
   const items = sorted.map(function(e, i){
     const tipo = CONFIG.tipi[e.tipo] || { label: e.tipo, icon: "♻️" };
-    return '<div class="totali-exp-item" data-tipo="' + e.tipo + '" style="animation-delay:' + Math.min(i*0.02, 0.3) + 's">' +
-      '<div class="exp-ora">' + (e.ora || "--:--") + '</div>' +
-      '<div class="exp-icon">' + tipo.icon + '</div>' +
+    return '<div class="totali-exp-item" data-tipo="' + escapeHtml(e.tipo) + '" style="animation-delay:' + Math.min(i*0.02, 0.3) + 's">' +
+      '<div class="exp-ora">' + escapeHtml(e.ora || "--:--") + '</div>' +
+      '<div class="exp-icon">' + escapeHtml(tipo.icon) + '</div>' +
       '<div class="exp-body">' +
-        '<div class="exp-tipo">' + tipo.label + '</div>' +
+        '<div class="exp-tipo">' + escapeHtml(tipo.label) + '</div>' +
         '<div class="exp-sub">' +
-          '<span>' + e.operatore + '</span>' +
-          '<span>· ' + e.targa + '</span>' +
+          '<span>' + escapeHtml(e.operatore) + '</span>' +
+          '<span>· ' + escapeHtml(e.targa) + '</span>' +
         '</div>' +
       '</div>' +
-      '<div class="exp-peso">' + e.peso.toFixed(1) + ' kg</div>' +
+      '<div class="exp-peso">' + Number(e.peso || 0).toFixed(1) + ' kg</div>' +
     '</div>';
   }).join("");
   return '<div class="totali-expand">' +
     '<div class="totali-expand-head">' +
       '<span class="material-symbols-rounded">receipt_long</span>' +
-      'Registrazioni · ' + label + ' · ' + entries.length +
+      'Registrazioni · ' + escapeHtml(label) + ' · ' + entries.length +
     '</div>' +
     '<div class="totali-expand-list">' + items + '</div>' +
   '</div>';
@@ -2274,15 +2349,84 @@ function bind() {
     if (sessionStorage.getItem("cdr_dash_force_mobile") !== "1") checkViewport();
   });
 
-  window.addEventListener("online", function(){ updateCloudUI(); refreshData(); });
+  window.addEventListener("online", function(){ updateCloudUI(); if (adminLogged && authToken) refreshData(); });
   window.addEventListener("offline", updateCloudUI);
+
+  $("btnLogin").addEventListener("click", tryLogin);
+  $("loginPassword").addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); tryLogin(); } });
+  $("navLogout").addEventListener("click", doLogout);
 
   bindNav();
 }
 
+function tryLogin() {
+  const pwd = $("loginPassword").value;
+  if (!pwd) { showLoginError("Inserisci la password"); return; }
+  if (!isOnline()) { showLoginError("Connessione necessaria per accedere"); return; }
+
+  const btn = $("btnLogin");
+  if (btn) btn.disabled = true;
+  showLoginError("");
+
+  apiLogin(pwd)
+    .then(function(res){
+      if (!res || !res.token || res.role !== "admin") throw new Error("Accesso riservato");
+      adminLogged = true;
+      authToken = res.token;
+      sessionExp = Number(res.exp) || (Date.now() + 7*24*60*60*1000);
+      if (Array.isArray(res.operatori)) CONFIG.operatori = res.operatori;
+      localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ token: authToken, exp: sessionExp }));
+      populateFiltroOperatore();
+      $("loginOverlay").classList.remove("show");
+      $("loginPassword").value = "";
+      showLoginError("");
+      toast("✓ Benvenuto Davide","ok");
+      renderAll();
+      updateCloudUI();
+      setTimeout(function(){ refreshData(); }, 300);
+    })
+    .catch(function(err){
+      showLoginError(err.message || "Password errata. Accesso riservato.");
+    })
+    .then(function(){
+      if (btn) btn.disabled = false;
+    });
+}
+
+function doLogout() {
+  if (!confirm("Vuoi uscire dall'area admin?")) return;
+  adminLogged = false;
+  authToken = null;
+  sessionExp = 0;
+  viewCache = {};
+  lastSyncPerMonth = {};
+  CONFIG.operatori = [];
+  localStorage.removeItem(ADMIN_SESSION_KEY);
+  saveCache();
+  populateFiltroOperatore();
+  $("loginOverlay").classList.add("show");
+  $("loginPassword").value = "";
+  showLoginError("");
+  renderAll();
+}
+
+function checkStoredSession() {
+  try {
+    const raw = localStorage.getItem(ADMIN_SESSION_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (s && s.token && s.exp && Date.now() < Number(s.exp)) return s;
+    localStorage.removeItem(ADMIN_SESSION_KEY);
+  } catch(e) {}
+  return null;
+}
+
 function populateFiltroOperatore() {
   const opts = '<option value="">Tutti gli operatori</option>' +
-    CONFIG.operatori.map(function(o){ return '<option value="'+o+'">'+o+'</option>'; }).join("");
+    CONFIG.operatori.map(function(o){
+      const eo = escapeHtml(o);
+      return '<option value="'+eo+'">'+eo+'</option>';
+    }).join("");
   const el1 = $("filtroOperatore"); if (el1) el1.innerHTML = opts;
   const el2 = $("filtroOperatore2"); if (el2) el2.innerHTML = opts;
 }
@@ -2307,7 +2451,7 @@ function setupScrollReveal() {
 /* ==================== BOOT ==================== */
 function boot() {
   try {
-    console.log("🚀 Avvio Dashboard CDR v8 (fix ordinamento)");
+    console.log("🚀 Avvio Dashboard CDR v9 (hardened)");
 
     loadTheme();
     loadCache();
@@ -2316,22 +2460,34 @@ function boot() {
     setupScrollReveal();
     checkViewport();
 
-    renderAll();
-    updateCloudUI();
-    updateCustomPeriodChip();
-
-    const months = monthsForChart(dashboardPeriod).concat(monthsForTotali());
-    const uniqueMonths = Array.from(new Set(months));
-    Promise.all(uniqueMonths.map(function(mk){ return fetchMonth(mk); })).then(function(){
+    const sess = checkStoredSession();
+    if (sess) {
+      adminLogged = true;
+      authToken = sess.token;
+      sessionExp = Number(sess.exp) || 0;
+      $("loginOverlay").classList.remove("show");
       renderAll();
       updateCloudUI();
-    });
-
-    if (isOnline()) setTimeout(function(){ refreshData(); }, 800);
+      updateCustomPeriodChip();
+      if (isOnline()) {
+        apiVerifySession()
+          .then(function(res){
+            if (res && Array.isArray(res.operatori)) {
+              CONFIG.operatori = res.operatori;
+              populateFiltroOperatore();
+            }
+            return refreshData();
+          })
+          .catch(function(){});
+      }
+    } else {
+      $("loginOverlay").classList.add("show");
+    }
 
     console.log("✅ Dashboard pronta");
   } catch(e) {
     console.error("❌ Errore fatale:", e);
+    $("loginOverlay").classList.add("show");
   }
 }
 

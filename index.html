@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none';">
 <meta name="theme-color" content="#f5f2e8" id="themeColorMeta">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -518,7 +519,7 @@
       <span class="material-symbols-rounded">login</span> Accedi
     </button>
     <div class="login-error" id="loginError"></div>
-    <div class="login-hint">Primo accesso? Usa <strong>nomecognome</strong> (es. <em>mariorossi</em>)</div>
+    <div class="login-hint">Primo accesso? Richiedi la password iniziale all'amministratore.</div>
   </div>
 </div>
 
@@ -711,32 +712,30 @@ const CONFIG = {
     vetro:      { label:"Vetro",            color:"#2e8b57", icon:"🍾" }
   },
   admin: "ANGELUCCI Davide",
-  masterPassword: "cdrsanvito",
   appsScriptUrl: "https://script.google.com/macros/s/AKfycbyZnE4n_jFr-whx6Jy9-Uz3dJOWHxvTJUSL0vr_aoKc1iNGGZAK7jOwDISLL1Vic_gg/exec",
-  appsScriptSecret: "cdrsanvito-2025-segreto-segreto",
   monthNames: ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"]
 };
 
-/* ==================== CACHE KEYS (v20) ==================== */
+/* ==================== CACHE KEYS (v21) ==================== */
 const CACHE_PENDING      = "cdr_sanvito_v20_pending";
 const CACHE_DELETEDIDS   = "cdr_sanvito_v20_deleted_ids";
 const CACHE_PENDINGDEL   = "cdr_sanvito_v20_pending_del";
-const CACHE_PASSWORDS    = "cdr_sanvito_v20_passwords";
 const CACHE_VIEW         = "cdr_sanvito_v20_view_cache";
 const CACHE_LASTSYNC     = "cdr_sanvito_v20_lastsync";
-const SESSION_KEY        = "cdr_sanvito_v19_session";
+const SESSION_KEY        = "cdr_sanvito_v21_session";
 const THEME_KEY          = "cdr_sanvito_v13_theme";
 
 /* ==================== STATO ==================== */
 let pending = [];
 let deletedIds = new Set();
 let pendingDeletions = [];
-let passwords = {};
 let viewCache = {};
 let lastSync = {};
 let monthsInFlight = {};
 
 let currentUser = null;
+let authToken = null;
+let sessionExp = 0;
 let isAdmin = false;
 let selectedTipo = null;
 let pendingSync = false;
@@ -749,6 +748,14 @@ let currentTheme = "light";
 const $ = (id) => document.getElementById(id);
 
 /* ==================== UTILITY ==================== */
+function escapeHtml(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 function todayKey(d) {
   d = d || new Date();
   const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), g=String(d.getDate()).padStart(2,"0");
@@ -786,7 +793,6 @@ function toast(msg, kind) {
   t.textContent = msg; t.className = "show " + kind;
   clearTimeout(t._tid); t._tid = setTimeout(function(){ t.className = ""; }, 2800);
 }
-function defaultPasswordFor(nome) { return nome.toLowerCase().replace(/[^a-z]/g, ""); }
 function isOnline() { return navigator.onLine !== false; }
 function initials(name) {
   if (!name) return "?";
@@ -841,26 +847,25 @@ function loadTheme() {
 
 /* ==================== PROXY ==================== */
 function initProxy() {
-  if (!CONFIG.appsScriptUrl || !CONFIG.appsScriptSecret || CONFIG.appsScriptUrl.indexOf("INCOLLA_QUI") >= 0) {
+  if (!CONFIG.appsScriptUrl || CONFIG.appsScriptUrl.indexOf("INCOLLA_QUI") >= 0) {
     proxyReady = false; return false;
   }
   proxyReady = true; return true;
 }
-function proxyGet(params) {
-  const withSecret = Object.assign({ secret: CONFIG.appsScriptSecret }, params);
-  const qs = Object.keys(withSecret).map(function(k){ return encodeURIComponent(k)+"="+encodeURIComponent(withSecret[k]); }).join("&");
-  return fetch(CONFIG.appsScriptUrl + "?" + qs, { method: "GET" })
-    .then(function(res){
-      if (!res.ok) throw new Error("Proxy GET " + res.status);
-      return res.json();
-    })
-    .then(function(data){
-      if (data.error) throw new Error(data.error);
-      return data;
-    });
+function handleAuthExpired() {
+  authToken = null;
+  sessionExp = 0;
+  currentUser = null;
+  isAdmin = false;
+  clearSession();
+  $("loginOverlay").classList.add("show");
+  showLoginError("Sessione scaduta. Accedi nuovamente.");
 }
-function proxyPost(payload) {
-  const body = Object.assign({ secret: CONFIG.appsScriptSecret }, payload);
+function proxyPost(payload, requireAuth) {
+  if (requireAuth !== false && !authToken) {
+    return Promise.reject(new Error("Sessione non valida"));
+  }
+  const body = requireAuth !== false ? Object.assign({ token: authToken }, payload) : payload;
   return fetch(CONFIG.appsScriptUrl, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -871,14 +876,25 @@ function proxyPost(payload) {
       return res.json();
     })
     .then(function(data){
+      if (data.code === "AUTH_REQUIRED" || data.error === "Unauthorized") {
+        handleAuthExpired();
+        throw new Error("Sessione scaduta");
+      }
       if (data.error) throw new Error(data.error);
       return data;
     });
 }
-function apiGetPasswords() { return proxyGet({ action: "getPasswords" }).then(function(r){ return r.content; }); }
-function apiSetPasswords(p) { return proxyPost({ action: "setPasswords", content: p }); }
-function apiGetDeletedIds() { return proxyGet({ action: "getDeletedIds" }).then(function(r){ return r.ids || []; }); }
-function apiGetEntries(y, m) { return proxyGet({ action: "getEntries", year: y, month: m }).then(function(r){ return r.entries || []; }); }
+function apiLogin(username, password) {
+  return proxyPost({ action: "login", username: username, password: password }, false);
+}
+function apiVerifySession() {
+  return proxyPost({ action: "verifySession" }, true);
+}
+function apiChangePassword(oldPassword, newPassword) {
+  return proxyPost({ action: "changePassword", oldPassword: oldPassword, newPassword: newPassword }, true);
+}
+function apiGetDeletedIds() { return proxyPost({ action: "getDeletedIds" }).then(function(r){ return r.ids || []; }); }
+function apiGetEntries(y, m) { return proxyPost({ action: "getEntries", year: y, month: m }).then(function(r){ return r.entries || []; }); }
 function apiAppendEntries(l) { return proxyPost({ action: "appendEntries", entries: l }); }
 function apiDeleteEntries(ids) { return proxyPost({ action: "deleteEntries", ids: ids }); }
 
@@ -887,7 +903,6 @@ function loadCache() {
   try { pending = JSON.parse(localStorage.getItem(CACHE_PENDING) || "[]") || []; } catch(e) { pending = []; }
   try { deletedIds = new Set((JSON.parse(localStorage.getItem(CACHE_DELETEDIDS) || "[]") || []).map(String)); } catch(e) { deletedIds = new Set(); }
   try { pendingDeletions = JSON.parse(localStorage.getItem(CACHE_PENDINGDEL) || "[]") || []; } catch(e) { pendingDeletions = []; }
-  try { passwords = normalizePasswords(JSON.parse(localStorage.getItem(CACHE_PASSWORDS) || "{}")); } catch(e) { passwords = {}; }
   try { viewCache = JSON.parse(localStorage.getItem(CACHE_VIEW) || "{}") || {}; } catch(e) { viewCache = {}; }
   try { lastSync = JSON.parse(localStorage.getItem(CACHE_LASTSYNC) || "{}") || {}; } catch(e) { lastSync = {}; }
 }
@@ -896,42 +911,33 @@ function saveCache() {
     localStorage.setItem(CACHE_PENDING, JSON.stringify(pending));
     localStorage.setItem(CACHE_DELETEDIDS, JSON.stringify(Array.from(deletedIds)));
     localStorage.setItem(CACHE_PENDINGDEL, JSON.stringify(pendingDeletions));
-    localStorage.setItem(CACHE_PASSWORDS, JSON.stringify(passwords));
     localStorage.setItem(CACHE_VIEW, JSON.stringify(viewCache));
     localStorage.setItem(CACHE_LASTSYNC, JSON.stringify(lastSync));
   } catch(e) { console.warn("saveCache", e); }
-}
-function normalizePasswords(raw) {
-  const out = {};
-  if (!raw || typeof raw !== "object") return out;
-  Object.keys(raw).forEach(function(k) {
-    const v = raw[k];
-    if (typeof v === "string") out[k] = { pwd: v, updated: 0 };
-    else if (v && typeof v === "object" && typeof v.pwd === "string") out[k] = { pwd: v.pwd, updated: Number(v.updated) || 0 };
-  });
-  return out;
-}
-function ensureDefaultPasswords() {
-  let changed = false;
-  CONFIG.operatori.forEach(function(op) {
-    if (!passwords[op] || !passwords[op].pwd) {
-      passwords[op] = { pwd: defaultPasswordFor(op), updated: 0 }; changed = true;
-    }
-  });
-  if (changed) saveCache();
 }
 function loadSession() {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw);
-    if (s && s.user && CONFIG.operatori.indexOf(s.user) >= 0) return s;
+    if (s && s.user && s.token && s.exp && Date.now() < Number(s.exp) && CONFIG.operatori.indexOf(s.user) >= 0) {
+      return s;
+    }
+    localStorage.removeItem(SESSION_KEY);
   } catch(e) {}
   return null;
 }
 function saveSession() {
-  if (currentUser) localStorage.setItem(SESSION_KEY, JSON.stringify({ user: currentUser, admin: isAdmin, ts: Date.now() }));
-  else localStorage.removeItem(SESSION_KEY);
+  if (currentUser && authToken) {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+      user: currentUser,
+      role: isAdmin ? "admin" : "operatore",
+      token: authToken,
+      exp: sessionExp
+    }));
+  } else {
+    localStorage.removeItem(SESSION_KEY);
+  }
 }
 function clearSession() { localStorage.removeItem(SESSION_KEY); }
 
@@ -941,17 +947,6 @@ function mergeEntries(local, remote) {
   (remote || []).forEach(function(e) { if (e && e.id) map.set(String(e.id), e); });
   (local  || []).forEach(function(e) { if (e && e.id) map.set(String(e.id), e); });
   return Array.from(map.values());
-}
-function mergePasswords(local, remote) {
-  const result = {};
-  const keys = new Set(Object.keys(local || {}).concat(Object.keys(remote || {})));
-  keys.forEach(function(k) {
-    const l = local ? local[k] : null, r = remote ? remote[k] : null;
-    if (!l) { result[k] = r; return; }
-    if (!r) { result[k] = l; return; }
-    result[k] = ((l.updated || 0) >= (r.updated || 0)) ? l : r;
-  });
-  return result;
 }
 function applyDeleted() {
   const delSet = new Set(deletedIds);
@@ -1093,25 +1088,12 @@ function pushPendingDeletions() {
 
 function trySync(fromUI) {
   if (!proxyReady) { if (fromUI) toast("Proxy non configurato","err"); return Promise.resolve(false); }
+  if (!authToken || !currentUser) return Promise.resolve(false);
   if (!isOnline()) { updateCloudUI(); if (fromUI) toast("Nessuna connessione","err"); return Promise.resolve(false); }
   if (syncInProgress) { pendingSync = true; return Promise.resolve(false); }
   syncInProgress = true; proxyFailed = false; updateCloudUI();
 
   return Promise.resolve()
-    .then(function(){
-      return apiGetPasswords().then(function(remotePasswords) {
-        const remote = normalizePasswords(remotePasswords);
-        const keys = new Set(Object.keys(passwords).concat(Object.keys(remote)));
-        keys.forEach(function(k){
-          const l = passwords[k], r = remote[k];
-          if (!l) { passwords[k] = r; return; }
-          if (!r) return;
-          passwords[k] = ((l.updated||0) >= (r.updated||0)) ? l : r;
-        });
-        ensureDefaultPasswords();
-        return apiSetPasswords(passwords);
-      });
-    })
     .then(function(){ return apiGetDeletedIds(); })
     .then(function(remoteDeleted){
       remoteDeleted.forEach(function(id){ deletedIds.add(String(id)); });
@@ -1160,19 +1142,29 @@ function refreshCurrentView() {
 /* ==================== POPOLAMENTO ==================== */
 function populateLoginSelect() {
   const el = $("loginOperatore"); if (!el) return;
-  el.innerHTML = CONFIG.operatori.map(function(o){ return '<option value="'+o+'">'+o+'</option>'; }).join("");
+  el.innerHTML = CONFIG.operatori.map(function(o){
+    const eo = escapeHtml(o);
+    return '<option value="'+eo+'">'+eo+'</option>';
+  }).join("");
 }
 function populateTargheSelect() {
   const el = $("targa"); if (!el) return;
-  el.innerHTML = CONFIG.targhe.map(function(t){ return '<option value="'+t+'">'+t+'</option>'; }).join("");
+  el.innerHTML = CONFIG.targhe.map(function(t){
+    const et = escapeHtml(t);
+    return '<option value="'+et+'">'+et+'</option>';
+  }).join("");
 }
 function populateOperatoreSelect() {
   const el = $("operatore"); if (!el) return;
   if (isAdmin) {
-    el.innerHTML = CONFIG.operatori.map(function(o){ return '<option value="'+o+'">'+o+'</option>'; }).join("");
+    el.innerHTML = CONFIG.operatori.map(function(o){
+      const eo = escapeHtml(o);
+      return '<option value="'+eo+'">'+eo+'</option>';
+    }).join("");
     el.disabled = false;
   } else if (currentUser) {
-    el.innerHTML = '<option value="'+currentUser+'">'+currentUser+'</option>';
+    const eu = escapeHtml(currentUser);
+    el.innerHTML = '<option value="'+eu+'">'+eu+'</option>';
     el.value = currentUser;
     el.disabled = true;
   }
@@ -1184,21 +1176,40 @@ function tryLogin() {
   const op = $("loginOperatore").value, pwd = $("loginPassword").value;
   if (!op) { showLoginError("Seleziona il tuo nome"); return; }
   if (!pwd) { showLoginError("Inserisci la password"); return; }
-  const stored = passwords[op] ? passwords[op].pwd : null;
-  const isMaster = (pwd === CONFIG.masterPassword);
-  const isPersonal = (stored === pwd);
-  if (!isMaster && !isPersonal) { showLoginError("Password errata. Riprova."); return; }
-  currentUser = op;
-  isAdmin = (op === CONFIG.admin && isPersonal);
-  saveSession();
-  setupAfterLogin();
+  if (!isOnline()) { showLoginError("Connessione necessaria per accedere"); return; }
+
+  const btn = $("btnLogin");
+  if (btn) btn.disabled = true;
   showLoginError("");
-  $("loginPassword").value = "";
-  setTimeout(function(){ trySync(); }, 400);
+
+  apiLogin(op, pwd)
+    .then(function(res){
+      if (!res || !res.token) throw new Error("Risposta non valida");
+      authToken = res.token;
+      sessionExp = Number(res.exp) || (Date.now() + 7*24*60*60*1000);
+      currentUser = res.user || op;
+      isAdmin = (res.role === "admin");
+      if (Array.isArray(res.targhe) && res.targhe.length) CONFIG.targhe = res.targhe;
+      if (isAdmin && Array.isArray(res.operatori) && res.operatori.length) CONFIG.operatori = res.operatori;
+      saveSession();
+      setupAfterLogin();
+      showLoginError("");
+      $("loginPassword").value = "";
+      setTimeout(function(){ trySync(); }, 300);
+    })
+    .catch(function(err){
+      showLoginError(err.message || "Credenziali non valide");
+    })
+    .then(function(){
+      if (btn) btn.disabled = false;
+    });
 }
 function doLogout() {
   if (!confirm("Vuoi uscire?")) return;
-  currentUser = null; isAdmin = false; clearSession();
+  currentUser = null; authToken = null; sessionExp = 0; isAdmin = false;
+  viewCache = {}; lastSync = {};
+  clearSession();
+  saveCache();
   $("loginOverlay").classList.add("show");
   $("loginPassword").value = "";
   $("loginOperatore").focus();
@@ -1213,18 +1224,28 @@ function openPwdModal() {
 function closePwdModal() { $("pwdModal").classList.remove("show"); }
 function showPwdError(m) { $("pwdError").textContent = m || ""; }
 function changePassword() {
-  if (!currentUser) return;
+  if (!currentUser || !authToken) return;
   const oldPwd = $("pwdOld").value, newPwd = $("pwdNew").value, conf = $("pwdConfirm").value;
-  const isMaster = (oldPwd === CONFIG.masterPassword);
-  const isPersonal = passwords[currentUser] && passwords[currentUser].pwd === oldPwd;
-  if (!isMaster && !isPersonal) { showPwdError("Password attuale errata"); return; }
-  if (!newPwd || newPwd.length < 6) { showPwdError("Minimo 6 caratteri"); return; }
+  if (!oldPwd) { showPwdError("Inserisci la password attuale"); return; }
+  if (!newPwd || newPwd.length < 8) { showPwdError("Minimo 8 caratteri"); return; }
   if (newPwd !== conf) { showPwdError("Le password non coincidono"); return; }
-  if (newPwd === CONFIG.masterPassword) { showPwdError("Non puoi usare la password master"); return; }
-  passwords[currentUser] = { pwd: newPwd, updated: Date.now() };
-  saveCache(); closePwdModal();
-  toast("✓ Password aggiornata","ok");
-  trySync();
+  if (!isOnline()) { showPwdError("Connessione necessaria"); return; }
+
+  const btn = $("btnPwdSave");
+  if (btn) btn.disabled = true;
+  showPwdError("");
+
+  apiChangePassword(oldPwd, newPwd)
+    .then(function(){
+      closePwdModal();
+      toast("✓ Password aggiornata","ok");
+    })
+    .catch(function(err){
+      showPwdError(err.message || "Errore aggiornamento password");
+    })
+    .then(function(){
+      if (btn) btn.disabled = false;
+    });
 }
 
 /* ==================== SETUP POST LOGIN ==================== */
@@ -1238,10 +1259,14 @@ function setupAfterLogin() {
   const fOp = $("filtroOperatore"), fLabel = $("filterOpLabel");
   if (fOp && fLabel) {
     if (isAdmin) {
-      fOp.innerHTML = '<option value="">Tutti</option>' + CONFIG.operatori.map(function(o){ return '<option value="'+o+'">'+o+'</option>'; }).join("");
+      fOp.innerHTML = '<option value="">Tutti</option>' + CONFIG.operatori.map(function(o){
+        const eo = escapeHtml(o);
+        return '<option value="'+eo+'">'+eo+'</option>';
+      }).join("");
       fOp.disabled = false; fLabel.style.display = "";
     } else {
-      fOp.innerHTML = '<option value="'+currentUser+'">'+currentUser+'</option>';
+      const eu = escapeHtml(currentUser);
+      fOp.innerHTML = '<option value="'+eu+'">'+eu+'</option>';
       fOp.value = currentUser; fOp.disabled = true; fLabel.style.display = "none";
     }
   }
@@ -1310,20 +1335,20 @@ function renderEntryCard(e, index, showDate) {
   const tipo = CONFIG.tipi[e.tipo] || { label: e.tipo, icon: "♻️" };
   const delay = Math.min(index * 0.03, 0.3);
   const isPending = pending.some(function(p){ return String(p.id) === String(e.id); });
-  return '<div class="entry-card' + (isPending ? ' pending' : '') + '" data-tipo="'+e.tipo+'" style="animation-delay:'+delay+'s">' +
-    '<div class="entry-icon">'+tipo.icon+'</div>' +
+  return '<div class="entry-card' + (isPending ? ' pending' : '') + '" data-tipo="'+escapeHtml(e.tipo)+'" style="animation-delay:'+delay+'s">' +
+    '<div class="entry-icon">'+escapeHtml(tipo.icon)+'</div>' +
     '<div class="entry-body">' +
       '<div class="entry-line1">' +
-        '<span class="entry-tipo">'+tipo.label+'</span>' +
-        '<span class="entry-peso">'+e.peso.toFixed(1)+' kg</span>' +
+        '<span class="entry-tipo">'+escapeHtml(tipo.label)+'</span>' +
+        '<span class="entry-peso">'+Number(e.peso || 0).toFixed(1)+' kg</span>' +
       '</div>' +
       '<div class="entry-line2">' +
-        '<span><span class="material-symbols-rounded">person</span>'+e.operatore+'</span>' +
-        '<span><span class="material-symbols-rounded">local_shipping</span>'+e.targa+'</span>' +
-        (showDate ? '<span><span class="material-symbols-rounded">calendar_today</span>'+fmtDataIt(e.data)+'</span>' : '') +
+        '<span><span class="material-symbols-rounded">person</span>'+escapeHtml(e.operatore)+'</span>' +
+        '<span><span class="material-symbols-rounded">local_shipping</span>'+escapeHtml(e.targa)+'</span>' +
+        (showDate ? '<span><span class="material-symbols-rounded">calendar_today</span>'+escapeHtml(fmtDataIt(e.data))+'</span>' : '') +
       '</div>' +
     '</div>' +
-    '<div class="entry-ora">'+e.ora+'</div>' +
+    '<div class="entry-ora">'+escapeHtml(e.ora)+'</div>' +
   '</div>';
 }
 
@@ -1366,7 +1391,7 @@ function renderStatsStorico(filtered) {
   const tot = filtered.reduce(function(s,e){ return s + e.peso; }, 0);
   const n = filtered.length;
   totBox.innerHTML = '<div class="stat-totale">' +
-    '<span class="lbl">Totale periodo'+(!isAdmin && currentUser ? " · " + currentUser : "")+'</span>' +
+    '<span class="lbl">Totale periodo'+(!isAdmin && currentUser ? " · " + escapeHtml(currentUser) : "")+'</span>' +
     '<span class="val">'+tot.toFixed(1)+' kg</span>' +
     '<span class="cnt">'+n+' registrazion'+(n===1?"e":"i")+'</span>' +
   '</div>';
@@ -1623,7 +1648,6 @@ function boot() {
     }
 
     loadCache();
-    ensureDefaultPasswords();
     applyDeleted();
     bind();
     populateLoginSelect();
@@ -1635,30 +1659,36 @@ function boot() {
     initProxy();
     updateCloudUI();
 
-    setTimeout(function(){
-      const lo = $("loginOperatore");
-      if (lo) lo.focus();
-    }, 200);
+    const session = loadSession();
+    if (session) {
+      currentUser = session.user;
+      authToken = session.token;
+      sessionExp = Number(session.exp) || 0;
+      isAdmin = (session.role === "admin" && session.user === CONFIG.admin);
+      setupAfterLogin();
 
-    if (proxyReady && isOnline()) {
-      setTimeout(function(){
-        trySync().then(function(){
-          updateCloudUI();
-          const session = loadSession();
-          if (session) {
-            currentUser = session.user;
-            isAdmin = !!session.admin && session.user === CONFIG.admin;
-            setupAfterLogin();
-          }
-        });
-      }, 300);
-    } else {
-      const session = loadSession();
-      if (session) {
-        currentUser = session.user;
-        isAdmin = !!session.admin && session.user === CONFIG.admin;
-        setupAfterLogin();
+      if (proxyReady && isOnline()) {
+        apiVerifySession()
+          .then(function(res){
+            if (res && res.user) {
+              currentUser = res.user;
+              isAdmin = (res.role === "admin");
+              sessionExp = Number(res.exp) || sessionExp;
+              if (Array.isArray(res.targhe) && res.targhe.length) CONFIG.targhe = res.targhe;
+              if (isAdmin && Array.isArray(res.operatori) && res.operatori.length) CONFIG.operatori = res.operatori;
+              saveSession();
+              populateTargheSelect();
+              populateOperatoreSelect();
+            }
+            return trySync();
+          })
+          .catch(function(){});
       }
+    } else {
+      setTimeout(function(){
+        const lo = $("loginOperatore");
+        if (lo) lo.focus();
+      }, 200);
     }
 
     setTimeout(selfTest, 600);
