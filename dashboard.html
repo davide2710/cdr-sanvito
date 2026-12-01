@@ -137,26 +137,15 @@
     position:relative;
   }
   body::before{
-    content:"";position:fixed;inset:-15%;z-index:0;pointer-events:none;
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
     background:
-      radial-gradient(circle at 12% 18%, rgba(74,143,90,.20), transparent 38%),
-      radial-gradient(circle at 88% 12%, rgba(201,165,51,.16), transparent 38%),
-      radial-gradient(circle at 22% 88%, rgba(30,111,191,.10), transparent 38%),
-      radial-gradient(circle at 82% 78%, rgba(74,143,90,.16), transparent 42%);
-    filter: blur(28px);
-    animation: meshMove 26s ease-in-out infinite alternate;
+      radial-gradient(circle at 10% 10%, rgba(30,90,46,.07), transparent 45%),
+      radial-gradient(circle at 90% 15%, rgba(201,165,51,.07), transparent 42%);
   }
   body[data-theme="dark"]::before{
     background:
-      radial-gradient(circle at 12% 18%, rgba(74,143,90,.18), transparent 38%),
-      radial-gradient(circle at 88% 12%, rgba(201,165,51,.14), transparent 38%),
-      radial-gradient(circle at 22% 88%, rgba(58,130,204,.12), transparent 38%),
-      radial-gradient(circle at 82% 78%, rgba(74,143,90,.16), transparent 42%);
-  }
-  @keyframes meshMove{
-    0%{transform:translate(0,0) scale(1)}
-    50%{transform:translate(3%,-2%) scale(1.06)}
-    100%{transform:translate(-2%,3%) scale(1)}
+      radial-gradient(circle at 10% 10%, rgba(110,181,124,.08), transparent 45%),
+      radial-gradient(circle at 90% 15%, rgba(229,192,74,.06), transparent 42%);
   }
   button{font-family:inherit}
   .material-symbols-rounded{font-variation-settings:'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;user-select:none;line-height:1;display:inline-flex;align-items:center;justify-content:center}
@@ -326,17 +315,14 @@
   body[data-theme="dark"] .kpi-viola{background:linear-gradient(135deg, #4c2780 0%, #7a4fb5 55%, #a878ea 100%)}
 
   .kpi-icon{
-    position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:13px;
+    position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:14px 8px 14px 14px;
     display:flex;align-items:center;justify-content:center;font-size:22px;
     background:rgba(255,255,255,.18);backdrop-filter:blur(6px);
-    font-variation-settings:'FILL' 1, 'wght' 500;
-    animation: floatIcon 4s ease-in-out infinite;
+    font-variation-settings:'FILL' 1, 'wght' 600;
+    transition:transform .3s var(--m3-spring);
   }
+  .kpi:hover .kpi-icon{transform:scale(1.08)}
   .kpi-ambra .kpi-icon{background:rgba(0,0,0,.10)}
-  .kpi:nth-child(2) .kpi-icon{animation-delay:.4s}
-  .kpi:nth-child(3) .kpi-icon{animation-delay:.8s}
-  .kpi:nth-child(4) .kpi-icon{animation-delay:1.2s}
-  .kpi:nth-child(5) .kpi-icon{animation-delay:1.6s}
 
   .kpi-label{
     font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.9px;
@@ -415,8 +401,9 @@
     height:220px;
     display:flex;
     align-items:stretch;
-    gap:6px;
-    padding-top:24px;
+    gap:8px;
+    padding-top:26px;
+    position:relative;
   }
   .chart-col{
     flex:1;
@@ -427,27 +414,36 @@
     min-width:0;
     min-height:0;
   }
+  .chart-bar-track{
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    border-bottom:1.5px solid var(--border-strong);
+    position:relative;
+  }
   .chart-bar{
-    width:100%;max-width:48px;margin:0 auto;border-radius:10px 10px 4px 4px;
+    width:100%;max-width:44px;margin:0 auto;border-radius:10px 10px 2px 2px;
     background:linear-gradient(180deg, var(--ecolan-verde-chiaro), var(--ecolan-verde));
-    position:relative;min-height:4px;
+    position:relative;min-height:0;
     transform-origin:bottom;
-    animation: barGrow .75s var(--m3-spring) backwards;
-    animation-delay: calc(var(--i) * 55ms + 100ms);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.30), 0 4px 10px rgba(30,90,46,.12);
+    animation: barGrow .65s var(--m3-spring) backwards;
+    animation-delay: calc(var(--i) * 45ms + 80ms);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 4px 10px rgba(30,90,46,.12);
     transition: filter .25s ease, transform .25s var(--m3-spring);
   }
-  .chart-bar:hover{filter:brightness(1.10);transform:scaleY(1.03)}
+  .chart-bar:hover{filter:brightness(1.08);transform:scaleY(1.02)}
   body[data-theme="dark"] .chart-bar{background:linear-gradient(180deg, var(--ecolan-verde), var(--ecolan-verde-scuro))}
-  .chart-bar.empty{background:var(--panel-3);box-shadow:none}
-  .chart-bar.today{
+  .chart-bar.empty{height:0 !important;min-height:0 !important;background:transparent !important;box-shadow:none !important;animation:none}
+  .chart-bar.today:not(.empty){
     background:linear-gradient(180deg, var(--ecolan-ocra-brillante), var(--ecolan-ocra));
     box-shadow: 0 6px 18px rgba(201,165,51,.35), inset 0 1px 0 rgba(255,255,255,.4);
   }
   .chart-bar .chart-val{
-    position:absolute;top:-20px;left:50%;transform:translateX(-50%);
+    position:absolute;bottom:100%;margin-bottom:5px;left:50%;transform:translateX(-50%);
     font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap;opacity:0;
-    transition:opacity .3s;
+    transition:opacity .3s;font-variant-numeric:tabular-nums;
   }
   .chart-bar.has-value .chart-val{opacity:1}
   .chart-label{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
@@ -1770,18 +1766,19 @@ function renderChart(all) {
   const CHART_BAR_MAX_PX = 150;
 
   el.innerHTML = bars.map(function(b, i){
-    let h;
+    let h = 0;
     if (b.value > 0) {
       const ratio = max > 0 ? (b.value / max) : 0;
-      h = Math.max(ratio * CHART_BAR_MAX_PX, 12);
-    } else {
-      h = 4;
+      h = Math.max(ratio * CHART_BAR_MAX_PX, 6);
     }
     const cls = "chart-bar" + (b.value > 0 ? " has-value" : " empty") + (b.isToday ? " today" : "");
     const valHtml = b.value > 0 ? '<span class="chart-val">' + Math.round(b.value) + '</span>' : '';
-    return '<div class="chart-col' + (b.isToday ? " today" : "") + '">' +
-      '<div class="' + cls + '" style="height:' + h + 'px;--i:' + i + '">' + valHtml + '</div>' +
-      '<span class="chart-label">' + b.label + '</span>' +
+    const tip = escapeHtml(b.label + ": " + b.value.toFixed(1).replace(".",",") + " kg");
+    return '<div class="chart-col' + (b.isToday ? " today" : "") + '" title="' + tip + '">' +
+      '<div class="chart-bar-track">' +
+        '<div class="' + cls + '" style="height:' + h.toFixed(1) + 'px;--i:' + i + '">' + valHtml + '</div>' +
+      '</div>' +
+      '<span class="chart-label">' + escapeHtml(b.label) + '</span>' +
     '</div>';
   }).join("");
 }

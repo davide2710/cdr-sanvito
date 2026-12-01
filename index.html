@@ -262,9 +262,11 @@
   .form-field select:focus,.form-field input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-container);background:var(--panel)}
   .form-field select:disabled,.form-field input:disabled{opacity:.75;cursor:not-allowed}
   .form-field input[type=number]{font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;letter-spacing:.5px;text-align:center}
-  .btn-primary{position:relative;width:100%;margin-top:6px;padding:18px;border:none;border-radius:999px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);font-size:17px;font-weight:800;letter-spacing:.4px;cursor:pointer;overflow:hidden;box-shadow:0 8px 20px rgba(30,90,46,.30);transition:transform .3s var(--m3-spring), box-shadow .3s var(--m3-standard), background .3s var(--m3-standard);min-height:60px;display:flex;align-items:center;justify-content:center;gap:10px}
-  .btn-primary:not(:disabled)::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);background-size:200% 100%;animation:shimmer 2.4s linear infinite;pointer-events:none}
-  .btn-primary:active:not(:disabled){transform:scale(.96)}
+  .peso-wrap{position:relative;display:flex;align-items:center}
+  .peso-wrap input{padding-right:52px}
+  .peso-unit{position:absolute;right:16px;font-size:13px;font-weight:800;color:var(--md-sys-color-on-surface-variant);background:var(--md-sys-color-secondary-container);padding:4px 9px;border-radius:999px;pointer-events:none}
+  .btn-primary{position:relative;width:100%;margin-top:8px;padding:18px;border:none;border-radius:999px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);font-size:16.5px;font-weight:800;letter-spacing:.3px;cursor:pointer;overflow:hidden;box-shadow:0 6px 18px rgba(30,90,46,.24);transition:transform .25s var(--m3-spring), box-shadow .25s var(--m3-standard), background .25s var(--m3-standard);min-height:58px;display:flex;align-items:center;justify-content:center;gap:10px}
+  .btn-primary:active:not(:disabled){transform:scale(.97);box-shadow:0 3px 10px rgba(30,90,46,.20)}
   .btn-primary:disabled{background:var(--md-sys-color-surface-container-high);color:var(--md-sys-color-on-surface-variant);box-shadow:none;cursor:not-allowed}
   .btn-primary .material-symbols-rounded{font-size:22px;font-variation-settings:'FILL' 1, 'wght' 600}
   .totals-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -646,7 +648,7 @@
       <div class="card-title"><span class="num">2</span> Dettagli entrata</div>
       <div class="form-field"><label>Operatore</label><select id="operatore"></select></div>
       <div class="form-field"><label>Targa mezzo</label><select id="targa"></select></div>
-      <div class="form-field"><label>Peso (kg)</label><input id="peso" type="number" step="0.1" min="0" inputmode="decimal" placeholder="0.0"></div>
+      <div class="form-field"><label>Peso</label><div class="peso-wrap"><input id="peso" type="number" step="0.1" min="0" inputmode="decimal" placeholder="0.0"><span class="peso-unit">kg</span></div></div>
       <button class="btn-primary" id="btnRegistra">
         <span class="material-symbols-rounded">check_circle</span> Registra entrata
       </button>

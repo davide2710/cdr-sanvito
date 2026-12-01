@@ -281,29 +281,42 @@
 
   /* ===== CHART ===== */
   .chart-wrap{
-    height:130px;
+    height:150px;
     display:flex;
     align-items:stretch;
-    gap:4px;
-    padding-top:16px;
+    gap:5px;
+    padding-top:22px;
   }
   .chart-col{
     flex:1;
     display:grid;
     grid-template-rows:1fr auto;
-    gap:4px;
+    gap:5px;
     align-items:end;
     min-width:0;
     min-height:0;
   }
+  .chart-bar-track{
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    border-bottom:1.5px solid var(--border-strong);
+    position:relative;
+  }
   .chart-bar{
-    width:100%;max-width:32px;margin:0 auto;border-radius:6px 6px 2px 2px;
+    width:100%;max-width:30px;margin:0 auto;border-radius:7px 7px 2px 2px;
     background:linear-gradient(180deg,var(--ecolan-verde-chiaro),var(--ecolan-verde));
-    position:relative;min-height:3px;transition:height .7s var(--m3-spring);
+    position:relative;min-height:0;transition:height .55s var(--m3-spring);
   }
   body[data-theme="dark"] .chart-bar{background:linear-gradient(180deg,var(--ecolan-verde),var(--ecolan-verde-scuro))}
-  .chart-bar.empty{background:var(--panel-3)}
-  .chart-bar.today{background:linear-gradient(180deg,var(--ecolan-ocra-brillante),var(--ecolan-ocra))}
+  .chart-bar.empty{height:0 !important;min-height:0 !important;background:transparent !important;box-shadow:none !important}
+  .chart-bar.today:not(.empty){background:linear-gradient(180deg,var(--ecolan-ocra-brillante),var(--ecolan-ocra))}
+  .chart-bar .chart-val{
+    position:absolute;bottom:100%;margin-bottom:3px;left:50%;transform:translateX(-50%);
+    font-size:9px;font-weight:800;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
   .chart-label{font-size:9.5px;font-weight:700;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .chart-col.today .chart-label{color:var(--ecolan-ocra-scuro);font-weight:900}
 
@@ -1164,20 +1177,22 @@ function renderRiepilogo() {
     
     /* ===== FIX ALTEZZA GRAFICO IN PX ===== */
     const max = Math.max.apply(null, bars.map(function(b){ return b.value; }).concat([1]));
-    const CHART_BAR_MAX_PX = 80; // Il wrapper mobile è alto 130px
+    const CHART_BAR_MAX_PX = 96;
 
     chartEl.innerHTML = bars.map(function(b, i){
-      let h;
+      let h = 0;
       if (b.value > 0) {
         const ratio = max > 0 ? (b.value / max) : 0;
-        h = Math.max(ratio * CHART_BAR_MAX_PX, 8); // minimo 8px
-      } else {
-        h = 4;
+        h = Math.max(ratio * CHART_BAR_MAX_PX, 5);
       }
-      const cls = "chart-bar" + (b.value > 0 ? "" : " empty") + (b.isToday ? " today" : "");
-      return '<div class="chart-col' + (b.isToday ? " today" : "") + '">' +
-        '<div class="' + cls + '" style="height:' + h + 'px"></div>' +
-        '<span class="chart-label">' + b.label + '</span>' +
+      const cls = "chart-bar" + (b.value > 0 ? " has-value" : " empty") + (b.isToday ? " today" : "");
+      const valHtml = b.value > 0 ? '<span class="chart-val">' + Math.round(b.value) + '</span>' : '';
+      const tip = escapeHtml(b.label + ": " + b.value.toFixed(1).replace(".",",") + " kg");
+      return '<div class="chart-col' + (b.isToday ? " today" : "") + '" title="' + tip + '">' +
+        '<div class="chart-bar-track">' +
+          '<div class="' + cls + '" style="height:' + h.toFixed(1) + 'px">' + valHtml + '</div>' +
+        '</div>' +
+        '<span class="chart-label">' + escapeHtml(b.label) + '</span>' +
       '</div>';
     }).join("");
   }
