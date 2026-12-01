@@ -45,6 +45,25 @@
     --imballaggi-dark: #a37a00;
     --vetro: #2e8b57;
     --vetro-dark: #1b5a37;
+    /* Material 3 Expressive Color Tokens (Light) */
+    --md-sys-color-primary: #1e5a2e;
+    --md-sys-color-on-primary: #ffffff;
+    --md-sys-color-primary-container: #cde8d2;
+    --md-sys-color-on-primary-container: #0c391a;
+    --md-sys-color-secondary-container: #e6e2cf;
+    --md-sys-color-on-secondary-container: #243224;
+    --md-sys-color-tertiary: #a5851f;
+    --md-sys-color-on-tertiary: #ffffff;
+    --md-sys-color-tertiary-container: #f7e6b0;
+    --md-sys-color-on-tertiary-container: #382a00;
+    --md-sys-color-surface-container: #f7f4ea;
+    --md-sys-color-surface-container-high: #ece7d8;
+    --md-sys-color-on-surface: #1a2e1a;
+    --md-sys-color-on-surface-variant: #6a766a;
+    --md-sys-color-error: #b91c1c;
+    --md-sys-color-on-error: #ffffff;
+    --md-sys-color-error-container: #fde2e2;
+    --md-sys-color-on-error-container: #680909;
     --shadow-sm: 0 1px 2px rgba(0,0,0,.04);
     --shadow: 0 4px 16px rgba(0,0,0,.06);
     --shadow-lg: 0 20px 50px rgba(0,0,0,.10);
@@ -84,6 +103,25 @@
     --imballaggi-dark: #a37a00;
     --vetro: #3ea972;
     --vetro-dark: #1e6b3e;
+    /* Material 3 Expressive Color Tokens (Dark) */
+    --md-sys-color-primary: #6eb57c;
+    --md-sys-color-on-primary: #0a1f10;
+    --md-sys-color-primary-container: #234d2d;
+    --md-sys-color-on-primary-container: #cde8d2;
+    --md-sys-color-secondary-container: #263d2c;
+    --md-sys-color-on-secondary-container: #d2e4d4;
+    --md-sys-color-tertiary: #e5c04a;
+    --md-sys-color-on-tertiary: #231a00;
+    --md-sys-color-tertiary-container: #4a3b08;
+    --md-sys-color-on-tertiary-container: #f7e6b0;
+    --md-sys-color-surface-container: #1c2e21;
+    --md-sys-color-surface-container-high: #22382a;
+    --md-sys-color-on-surface: #e8f0e8;
+    --md-sys-color-on-surface-variant: #9cb09c;
+    --md-sys-color-error: #f87171;
+    --md-sys-color-on-error: #3b0808;
+    --md-sys-color-error-container: #5c1414;
+    --md-sys-color-on-error-container: #fde2e2;
     --shadow-sm: 0 1px 2px rgba(0,0,0,.4);
     --shadow: 0 4px 16px rgba(0,0,0,.4);
     --shadow-lg: 0 20px 50px rgba(0,0,0,.6);
@@ -121,7 +159,7 @@
     100%{transform:translate(-2%,3%) scale(1)}
   }
   button{font-family:inherit}
-  .material-symbols-rounded{font-variation-settings:'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;user-select:none}
+  .material-symbols-rounded{font-variation-settings:'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;user-select:none;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 
   @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
   @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
@@ -164,26 +202,25 @@
   .sidebar-nav::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
 
   .nav-item{
-    position:relative;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;
-    background:transparent;border:none;color:var(--muted);font-family:inherit;font-size:13.5px;font-weight:600;
+    position:relative;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:999px;
+    background:transparent;border:none;color:var(--md-sys-color-on-surface-variant);font-family:inherit;font-size:13.5px;font-weight:600;
     cursor:pointer;text-align:left;width:100%;
     transition:background .25s ease, color .25s ease, transform .25s var(--m3-spring);
   }
-  .nav-item:hover{background:var(--panel-2);color:var(--text);transform:translateX(2px)}
+  .nav-item:hover{background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface);transform:translateX(2px)}
   .nav-item:active{transform:scale(.97)}
   .nav-item.active{
-    background:linear-gradient(135deg, rgba(30,90,46,.13), rgba(201,165,51,.10));
-    color:var(--ecolan-verde);font-weight:800;
+    background:var(--md-sys-color-secondary-container);
+    color:var(--md-sys-color-on-secondary-container);font-weight:800;
   }
-  body[data-theme="dark"] .nav-item.active{color:var(--ecolan-verde-chiaro);background:linear-gradient(135deg, rgba(110,181,124,.18), rgba(229,192,74,.10))}
   .nav-item.active::before{
     content:"";position:absolute;left:-14px;top:50%;transform:translateY(-50%);
     width:4px;height:26px;border-radius:0 4px 4px 0;
-    background:linear-gradient(180deg, var(--ecolan-ocra), var(--ecolan-verde));
+    background:var(--md-sys-color-primary);
     animation: slideInLeft .35s var(--m3-spring);
   }
-  .nav-item .material-symbols-rounded{font-size:20px;flex-shrink:0;transition:transform .35s var(--m3-spring)}
-  .nav-item.active .material-symbols-rounded{transform:scale(1.12);font-variation-settings:'FILL' 1, 'wght' 500}
+  .nav-item .material-symbols-rounded{font-size:20px;flex-shrink:0;font-variation-settings:'FILL' 0, 'wght' 500;transition:transform .35s var(--m3-spring)}
+  .nav-item.active .material-symbols-rounded{transform:scale(1.12);font-variation-settings:'FILL' 1, 'wght' 600}
   .nav-item:hover .material-symbols-rounded{transform:scale(1.08)}
   .nav-item .nav-label{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (max-width:1100px){
@@ -335,12 +372,13 @@
     position:relative;overflow:hidden;
   }
   .card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
-  .card-title{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:16px}
+  .card-title{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--md-sys-color-on-surface-variant);margin-bottom:16px}
   .card-title > .material-symbols-rounded:first-child{
-    width:28px;height:28px;border-radius:9px;
-    display:inline-flex;align-items:center;justify-content:center;font-size:16px;padding:0;
-    background:linear-gradient(135deg, var(--accent-soft), transparent);
-    color:var(--accent);
+    width:32px;height:32px;border-radius:12px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:18px;padding:0;
+    background:var(--md-sys-color-secondary-container);
+    color:var(--md-sys-color-on-secondary-container);
+    font-variation-settings:'FILL' 1, 'wght' 600;
   }
   .card-title .title-right{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);text-transform:none;letter-spacing:0}
 
@@ -478,10 +516,11 @@
   .mini-entry[data-tipo="carta"]{border-left-color:var(--carta)}
   .mini-entry[data-tipo="imballaggi"]{border-left-color:var(--imballaggi)}
   .mini-entry[data-tipo="vetro"]{border-left-color:var(--vetro)}
-  .mini-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--panel-3)}
-  .mini-entry[data-tipo="carta"] .mini-icon{background:rgba(30,111,191,.12)}
-  .mini-entry[data-tipo="imballaggi"] .mini-icon{background:rgba(212,160,23,.15)}
-  .mini-entry[data-tipo="vetro"] .mini-icon{background:rgba(46,139,87,.12)}
+  .mini-icon{width:38px;height:38px;border-radius:12px 6px 12px 12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)}
+  .mini-icon .material-symbols-rounded{font-size:20px;font-variation-settings:'FILL' 1, 'wght' 600}
+  .mini-entry[data-tipo="carta"] .mini-icon{background:rgba(30,111,191,.16);color:var(--carta)}
+  .mini-entry[data-tipo="imballaggi"] .mini-icon{background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
+  .mini-entry[data-tipo="vetro"] .mini-icon{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
   .mini-body{flex:1;min-width:0}
   .mini-line1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
   .mini-tipo{font-size:12.5px;font-weight:800}
@@ -595,13 +634,15 @@
     gap:8px;
     padding: 10px 14px;
     margin-bottom: 4px;
+    align-items:center;
     font-size:10.5px;
     font-weight:900;
     text-transform:uppercase;
     letter-spacing:.8px;
     color: var(--muted);
   }
-  .totali-head span:not(:first-child):not(:last-child){text-align:right}
+  .totali-head-lbl{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px}
+  .totali-head-lbl .material-symbols-rounded{font-size:15px;font-variation-settings:'FILL' 1, 'wght' 600}
   .totali-head span:last-child{text-align:center}
 
   .totali-group{
@@ -759,15 +800,16 @@
     color: var(--text);
   }
   .totali-exp-item .exp-icon{
-    width: 32px;height: 32px;
-    border-radius: 9px;
+    width: 34px;height: 34px;
+    border-radius: 11px 5px 11px 11px;
     display: flex;align-items: center; justify-content: center;
-    font-size: 17px;
-    background: var(--panel-3);
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
   }
-  .totali-exp-item[data-tipo="carta"] .exp-icon{background: rgba(30,111,191,.12)}
-  .totali-exp-item[data-tipo="imballaggi"] .exp-icon{background: rgba(212,160,23,.15)}
-  .totali-exp-item[data-tipo="vetro"] .exp-icon{background: rgba(46,139,87,.12)}
+  .totali-exp-item .exp-icon .material-symbols-rounded{font-size:18px;font-variation-settings:'FILL' 1, 'wght' 600}
+  .totali-exp-item[data-tipo="carta"] .exp-icon{background: rgba(30,111,191,.16);color:var(--carta)}
+  .totali-exp-item[data-tipo="imballaggi"] .exp-icon{background: var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
+  .totali-exp-item[data-tipo="vetro"] .exp-icon{background: var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
   .totali-exp-item .exp-body{min-width: 0}
   .totali-exp-item .exp-tipo{
     font-size: 12.5px;
@@ -825,14 +867,20 @@
   #toast{
     position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);
     background:var(--panel);border:1px solid var(--border);color:var(--text);
-    padding:12px 20px;border-radius:14px;font-weight:700;font-size:13.5px;
+    padding:10px 18px 10px 10px;border-radius:999px;font-weight:700;font-size:13.5px;
     box-shadow:var(--shadow-lg);opacity:0;z-index:600;pointer-events:none;
+    display:flex;align-items:center;gap:10px;
     transition:transform .4s var(--m3-spring), opacity .3s ease;
   }
+  #toast .toast-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+  #toast .toast-icon .material-symbols-rounded{font-size:17px;font-variation-settings:'FILL' 1, 'wght' 600}
   #toast.show{opacity:1;transform:translate(-50%,0)}
-  #toast.ok{border-color:var(--ok);box-shadow:0 12px 30px rgba(22,163,74,.20)}
-  #toast.err{border-color:var(--danger);box-shadow:0 12px 30px rgba(220,38,38,.20)}
-  #toast.warn{border-color:var(--warn);box-shadow:0 12px 30px rgba(217,119,6,.20)}
+  #toast.ok{border-color:var(--md-sys-color-primary);box-shadow:0 12px 30px rgba(22,163,74,.20)}
+  #toast.ok .toast-icon{background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
+  #toast.err{border-color:var(--md-sys-color-error);box-shadow:0 12px 30px rgba(220,38,38,.20)}
+  #toast.err .toast-icon{background:var(--md-sys-color-error-container);color:var(--md-sys-color-on-error-container)}
+  #toast.warn{border-color:var(--md-sys-color-tertiary);box-shadow:0 12px 30px rgba(217,119,6,.20)}
+  #toast.warn .toast-icon{background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)}
 
   #loginOverlay{position:fixed;inset:0;z-index:700;background:linear-gradient(160deg,var(--bg),var(--bg-2));display:none;align-items:center;justify-content:center;padding:24px}
   #loginOverlay.show{display:flex}
@@ -1133,9 +1181,9 @@ const CONFIG = {
   admin: "ANGELUCCI Davide",
   operatori: [],
   tipi: {
-    carta:      { label:"Carta",            icon:"📄" },
-    imballaggi: { label:"Imballaggi misti", icon:"📦" },
-    vetro:      { label:"Vetro",            icon:"🍾" }
+    carta:      { label:"Carta",            icon:"description" },
+    imballaggi: { label:"Imballaggi misti", icon:"inventory_2" },
+    vetro:      { label:"Vetro",            icon:"wine_bar" }
   },
   appsScriptUrl: "https://script.google.com/macros/s/AKfycbyZnE4n_jFr-whx6Jy9-Uz3dJOWHxvTJUSL0vr_aoKc1iNGGZAK7jOwDISLL1Vic_gg/exec",
   monthShort: ["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"],
@@ -1212,7 +1260,11 @@ function entryTimestamp(e) {
 function toast(msg, kind) {
   kind = kind || "ok";
   const t = $("toast"); if (!t) return;
-  t.textContent = msg; t.className = "show " + kind;
+  const iconMap = { ok: "check_circle", err: "error", info: "info", warn: "warning" };
+  const iconName = iconMap[kind] || "info";
+  t.innerHTML = '<span class="toast-icon"><span class="material-symbols-rounded">' + iconName + '</span></span>' +
+    '<span class="toast-msg">' + escapeHtml(msg) + '</span>';
+  t.className = "show " + kind;
   clearTimeout(t._tid); t._tid = setTimeout(function(){ t.className = ""; }, 2600);
 }
 function isOnline() { return navigator.onLine !== false; }
@@ -1449,7 +1501,7 @@ function refreshData(fromUI) {
       lastSyncPerMonth["_all"] = Date.now();
       saveCache();
       renderAll();
-      if (fromUI) toast("✓ Dati aggiornati","ok");
+      if (fromUI) toast("Dati aggiornati","ok");
       return true;
     })
     .catch(function(e){
@@ -1888,9 +1940,9 @@ function renderRecent(all) {
     return;
   }
   el.innerHTML = recent.map(function(e, i){
-    const tipo = CONFIG.tipi[e.tipo] || { label: e.tipo, icon: "♻️" };
+    const tipo = CONFIG.tipi[e.tipo] || { label: e.tipo, icon: "recycling" };
     return '<div class="mini-entry" data-tipo="' + escapeHtml(e.tipo) + '" style="animation-delay:' + (i * 0.04) + 's">' +
-      '<div class="mini-icon">' + escapeHtml(tipo.icon) + '</div>' +
+      '<div class="mini-icon"><span class="material-symbols-rounded">' + escapeHtml(tipo.icon) + '</span></div>' +
       '<div class="mini-body">' +
         '<div class="mini-line1">' +
           '<span class="mini-tipo">' + escapeHtml(tipo.label) + '</span>' +
@@ -1983,19 +2035,19 @@ function renderTotaliSummary() {
       '<span class="scope"><span class="material-symbols-rounded">' + scopeIcon + '</span>' + scopeLabel + '</span>' +
     '</div>' +
     '<div class="totali-summary-card carta">' +
-      '<div class="lbl">📄 Carta</div>' +
+      '<div class="lbl" style="display:flex;align-items:center;gap:5px"><span class="material-symbols-rounded" style="font-size:15px">description</span>Carta</div>' +
       '<div class="val">' + byTipo.carta.peso.toFixed(1).replace(".",",") + ' kg</div>' +
       '<div class="sub">' + byTipo.carta.count + ' ' + (byTipo.carta.count === 1 ? 'entrata' : 'entrate') + '</div>' +
       '<span class="scope"><span class="material-symbols-rounded">' + scopeIcon + '</span>' + scopeLabel + '</span>' +
     '</div>' +
     '<div class="totali-summary-card imb">' +
-      '<div class="lbl">📦 Imballaggi</div>' +
+      '<div class="lbl" style="display:flex;align-items:center;gap:5px"><span class="material-symbols-rounded" style="font-size:15px">inventory_2</span>Imballaggi</div>' +
       '<div class="val">' + byTipo.imballaggi.peso.toFixed(1).replace(".",",") + ' kg</div>' +
       '<div class="sub">' + byTipo.imballaggi.count + ' ' + (byTipo.imballaggi.count === 1 ? 'entrata' : 'entrate') + '</div>' +
       '<span class="scope"><span class="material-symbols-rounded">' + scopeIcon + '</span>' + scopeLabel + '</span>' +
     '</div>' +
     '<div class="totali-summary-card vetro">' +
-      '<div class="lbl">🍾 Vetro</div>' +
+      '<div class="lbl" style="display:flex;align-items:center;gap:5px"><span class="material-symbols-rounded" style="font-size:15px">wine_bar</span>Vetro</div>' +
       '<div class="val">' + byTipo.vetro.peso.toFixed(1).replace(".",",") + ' kg</div>' +
       '<div class="sub">' + byTipo.vetro.count + ' ' + (byTipo.vetro.count === 1 ? 'entrata' : 'entrate') + '</div>' +
       '<span class="scope"><span class="material-symbols-rounded">' + scopeIcon + '</span>' + scopeLabel + '</span>' +
@@ -2023,10 +2075,10 @@ function buildExpandPanel(entries, label) {
   }
   const sorted = entries.slice().sort(function(a,b){ return entryTimestamp(b) - entryTimestamp(a); });
   const items = sorted.map(function(e, i){
-    const tipo = CONFIG.tipi[e.tipo] || { label: e.tipo, icon: "♻️" };
+    const tipo = CONFIG.tipi[e.tipo] || { label: e.tipo, icon: "recycling" };
     return '<div class="totali-exp-item" data-tipo="' + escapeHtml(e.tipo) + '" style="animation-delay:' + Math.min(i*0.02, 0.3) + 's">' +
       '<div class="exp-ora">' + escapeHtml(e.ora || "--:--") + '</div>' +
-      '<div class="exp-icon">' + escapeHtml(tipo.icon) + '</div>' +
+      '<div class="exp-icon"><span class="material-symbols-rounded">' + escapeHtml(tipo.icon) + '</span></div>' +
       '<div class="exp-body">' +
         '<div class="exp-tipo">' + escapeHtml(tipo.label) + '</div>' +
         '<div class="exp-sub">' +
@@ -2084,9 +2136,9 @@ function renderTotaliGiornaliero() {
 
   let html = '<div class="totali-head">' +
     '<span>Data</span>' +
-    '<span style="color:var(--carta)">📄 Carta</span>' +
-    '<span style="color:var(--ecolan-ocra-scuro)">📦 Imb. misti</span>' +
-    '<span style="color:var(--vetro)">🍾 Vetro</span>' +
+    '<span class="totali-head-lbl" style="color:var(--carta)"><span class="material-symbols-rounded">description</span>Carta</span>' +
+    '<span class="totali-head-lbl" style="color:var(--ecolan-ocra-scuro)"><span class="material-symbols-rounded">inventory_2</span>Imb. misti</span>' +
+    '<span class="totali-head-lbl" style="color:var(--vetro)"><span class="material-symbols-rounded">wine_bar</span>Vetro</span>' +
     '<span></span>' +
   '</div>';
 
@@ -2148,9 +2200,9 @@ function renderTotaliMensile() {
 
   let html = '<div class="totali-head">' +
     '<span>Mese</span>' +
-    '<span style="color:var(--carta)">📄 Carta</span>' +
-    '<span style="color:var(--ecolan-ocra-scuro)">📦 Imb. misti</span>' +
-    '<span style="color:var(--vetro)">🍾 Vetro</span>' +
+    '<span class="totali-head-lbl" style="color:var(--carta)"><span class="material-symbols-rounded">description</span>Carta</span>' +
+    '<span class="totali-head-lbl" style="color:var(--ecolan-ocra-scuro)"><span class="material-symbols-rounded">inventory_2</span>Imb. misti</span>' +
+    '<span class="totali-head-lbl" style="color:var(--vetro)"><span class="material-symbols-rounded">wine_bar</span>Vetro</span>' +
     '<span></span>' +
   '</div>';
 
@@ -2380,7 +2432,7 @@ function tryLogin() {
       $("loginOverlay").classList.remove("show");
       $("loginPassword").value = "";
       showLoginError("");
-      toast("✓ Benvenuto Davide","ok");
+      toast("Benvenuto Davide","ok");
       renderAll();
       updateCloudUI();
       setTimeout(function(){ refreshData(); }, 300);
@@ -2451,7 +2503,7 @@ function setupScrollReveal() {
 /* ==================== BOOT ==================== */
 function boot() {
   try {
-    console.log("🚀 Avvio Dashboard CDR v9 (hardened)");
+    console.log("Avvio Dashboard CDR v10 (M3 Expressive)");
 
     loadTheme();
     loadCache();
@@ -2484,9 +2536,9 @@ function boot() {
       $("loginOverlay").classList.add("show");
     }
 
-    console.log("✅ Dashboard pronta");
+    console.log("Dashboard pronta");
   } catch(e) {
-    console.error("❌ Errore fatale:", e);
+    console.error("Errore fatale:", e);
     $("loginOverlay").classList.add("show");
   }
 }
